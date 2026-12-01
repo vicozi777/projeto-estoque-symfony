@@ -1,19 +1,23 @@
 
+
 :root {
-    --bg: skyblue;
-    --card-bg: #ffffff;
-    --border-color: #e2e8f0;
-    --text-main: #1e293b;
-    --text-muted: #64748b;
-    --primary-color: #2563eb;
-    --primary-hover: #1d4ed8;
-    --danger: #dc2626;
-    --danger-hover: #b91c1c;
-    --success-bg: #dcfce7;
+    --bg: #F1F4F6;
+    --card-bg: #FFFFFF;
+    --border-color: #DCE2E7;
+    --text-main: #1F2933;
+    --text-muted: #687786;
+    --primary-color: #2563EB;
+    --primary-hover: #1D4ED8;
+    --danger: #DC2626;
+    --danger-hover: #B91C1C;
+    --success-bg: #DCFCE7;
     --success-text: #166534;
     --radius: 8px;
-    --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    --shadow: 0 10px 25px -5px rgba(23, 33, 43, 0.08),
+              0 8px 10px -6px rgba(23, 33, 43, 0.05);
 }
+
+
 
 * {
     box-sizing: border-box;
