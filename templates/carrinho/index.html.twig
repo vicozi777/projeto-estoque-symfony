@@ -1,18 +1,50 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Meu carrinho{% endblock %}
+{% block title %}Meu carrinho | PeçaJá{% endblock %}
+
+{% block header %}{% endblock %}
 
 {% block body %}
-    <div class="carrinho-pagina"
-         data-controller="carrinho"
-         data-action="keydown.esc@window->carrinho#fechar">
+<div class="loja-pagina carrinho-pagina-loja"
+     data-controller="carrinho"
+     data-action="keydown.esc@window->carrinho#fechar">
 
-        <h1>Meu carrinho</h1>
+    <header class="loja-cabecalho">
+        <div class="loja-cabecalho-conteudo loja-cabecalho-linha">
+            <div class="loja-marca">
+                <h2>
+                    <a href="{{ path('app_loja_index') }}">PeçaJá</a>
+                </h2>
+            </div>
+        </div>
+    </header>
+
+    <main class="loja-conteudo">
+
+        <a class="loja-voltar" href="{{ path('app_loja_index') }}">
+            ← Continuar comprando
+        </a>
+
+        <div class="loja-titulo carrinho-pagina-topo">
+            <div>
+                <p class="carrinho-eyebrow">Sua sacola</p>
+                <h1>Meu carrinho</h1>
+            </div>
+            <span class="carrinho-topo-contagem"
+                  data-carrinho-target="contagemPagina"
+                  data-singular="item"
+                  data-plural="itens">
+                {{ quantidade }} {{ quantidade == 1 ? 'item' : 'itens' }}
+            </span>
+        </div>
 
         <div data-carrinho-target="pagina">
             {{ include('carrinho/_conteudo.html.twig') }}
         </div>
 
-        <a href="{{ path('app_loja_index') }}">Continuar comprando</a>
-    </div>
+    </main>
+
+    {{ include('loja/_carrinho.html.twig') }}
+
+</div>
 {% endblock %}

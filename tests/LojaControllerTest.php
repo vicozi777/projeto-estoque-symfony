@@ -158,8 +158,8 @@ class LojaControllerTest extends WebTestCase
         $this->client->followRedirect();
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('table', 'iPhone 16');
-        self::assertSelectorTextContains('h2', 'R$ 200,00');
+        self::assertSelectorTextContains('.carrinho-itens-lista', 'iPhone 16');
+        self::assertSelectorTextContains('.carrinho-resumo-linha--total', 'R$ 200,00');
     }
 
     public function testAdicionarAoCarrinhoViaAjaxRetornaResumoJson(): void
@@ -238,7 +238,7 @@ class LojaControllerTest extends WebTestCase
         $this->client->request('GET', '/carrinho');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('tr[data-carrinho-item][data-carrinho-quantidade="1"]');
+        self::assertSelectorExists('[data-carrinho-item][data-carrinho-quantidade="1"]');
         self::assertSelectorExists('button[data-action="carrinho#aumentarItem"]');
         self::assertSelectorExists('button[data-action="carrinho#diminuirItem"]');
         self::assertSelectorExists(
@@ -274,7 +274,7 @@ class LojaControllerTest extends WebTestCase
 
         $this->client->request('GET', '/carrinho');
 
-        self::assertSelectorExists('tr[data-carrinho-quantidade="3"]');
+        self::assertSelectorExists('[data-carrinho-quantidade="3"]');
     }
 
     public function testAtualizarQuantidadeSemJavascriptRedireciona(): void
@@ -294,7 +294,7 @@ class LojaControllerTest extends WebTestCase
 
         $this->client->followRedirect();
 
-        self::assertSelectorExists('tr[data-carrinho-quantidade="2"]');
+        self::assertSelectorExists('[data-carrinho-quantidade="2"]');
     }
 
     public function testNaoPermiteUltrapassarEstoqueAoAtualizarQuantidade(): void
@@ -322,7 +322,7 @@ class LojaControllerTest extends WebTestCase
 
         $this->client->request('GET', '/carrinho');
 
-        self::assertSelectorExists('tr[data-carrinho-quantidade="1"]');
+        self::assertSelectorExists('[data-carrinho-quantidade="1"]');
     }
 
     public function testDiminuirQuantidadeMantemMinimoDeUm(): void
@@ -345,7 +345,7 @@ class LojaControllerTest extends WebTestCase
 
         $this->client->request('GET', '/carrinho');
 
-        self::assertSelectorExists('tr[data-carrinho-quantidade="1"]');
+        self::assertSelectorExists('[data-carrinho-quantidade="1"]');
     }
 
     public function testAtualizarQuantidadeParaZeroRemoveItem(): void
@@ -369,7 +369,7 @@ class LojaControllerTest extends WebTestCase
         $dados = json_decode((string) $this->client->getResponse()->getContent(), true);
 
         self::assertSame(0, $dados['quantidade']);
-        self::assertStringContainsString('Seu carrinho está vazio.', $dados['htmlPagina']);
+        self::assertStringContainsString('Seu carrinho está vazio', $dados['htmlPagina']);
     }
 
     public function testPaginaAdministrativaDeProdutoContinuaProtegida(): void
