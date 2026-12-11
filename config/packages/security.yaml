@@ -30,6 +30,7 @@ security:
         - { path: ^/login, roles: PUBLIC_ACCESS }
         - { path: ^/loja, roles: PUBLIC_ACCESS }
         - { path: ^/carrinho, roles: PUBLIC_ACCESS }
+        - { path: ^/checkout, roles: PUBLIC_ACCESS }
         - { path: ^/$, roles: PUBLIC_ACCESS }
         - { path: ^/, roles: ROLE_USER }
 

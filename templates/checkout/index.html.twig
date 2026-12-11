@@ -1,0 +1,169 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Finalizar compra | PeçaJá{% endblock %}
+
+{% block header %}{% endblock %}
+
+{% block body %}
+<div class="loja-pagina checkout-pagina">
+
+    <header class="loja-cabecalho">
+        <div class="loja-cabecalho-conteudo loja-cabecalho-linha">
+            <div class="loja-marca">
+                <h2>
+                    <a href="{{ path('app_loja_index') }}">PeçaJá</a>
+                </h2>
+            </div>
+        </div>
+    </header>
+
+    <main class="loja-conteudo">
+
+        <a class="loja-voltar" href="{{ path('app_carrinho_index') }}">
+            ← Voltar ao carrinho
+        </a>
+
+        <div class="loja-titulo checkout-pagina-topo">
+            <div>
+                <p class="carrinho-eyebrow">Checkout</p>
+                <h1>Finalizar compra</h1>
+            </div>
+
+            <span class="carrinho-topo-contagem">
+                {{ quantidade }} {{ quantidade == 1 ? 'item' : 'itens' }}
+            </span>
+        </div>
+
+        {{ form_start(form, { attr: { class: 'checkout-form', novalidate: 'novalidate' } }) }}
+
+            <div class="checkout-layout">
+
+                <div class="checkout-form-card">
+
+                    <section class="checkout-secao">
+                        <h2>Dados do cliente</h2>
+                        <p>Preencha seus dados para identificarmos o pedido.</p>
+
+                        <div class="checkout-grid">
+                            {{ form_row(form.nome, { row_attr: { class: 'checkout-campo-full' } }) }}
+                            {{ form_row(form.email) }}
+                            {{ form_row(form.telefone) }}
+                            {{ form_row(form.cpf, { row_attr: { class: 'checkout-campo-full' } }) }}
+                        </div>
+                    </section>
+
+                    <section class="checkout-secao">
+                        <h2>Endereço de entrega</h2>
+                        <p>Informe onde você quer receber o pedido.</p>
+
+                        <div class="checkout-grid">
+                            {{ form_row(form.cep) }}
+                            {{ form_row(form.uf) }}
+                            {{ form_row(form.logradouro) }}
+                            {{ form_row(form.numero) }}
+                            {{ form_row(form.complemento, { row_attr: { class: 'checkout-campo-full' } }) }}
+                            {{ form_row(form.bairro) }}
+                            {{ form_row(form.cidade) }}
+                        </div>
+                    </section>
+
+                    <section class="checkout-secao">
+                        <h2>Forma de pagamento</h2>
+                        <p>Escolha como prefere pagar.</p>
+
+                        <div class="checkout-pagamento-opcoes">
+                            {% for opcao in form.formaPagamento %}
+                                <label class="checkout-pagamento-opcao">
+                                    {{ form_widget(opcao) }}
+
+                                    <span class="checkout-pagamento-conteudo">
+                                        <strong>{{ opcao.vars.label }}</strong>
+
+                                        <small>
+                                            {% if opcao.vars.value == 'pix' %}
+                                                Aprovação imediata e prática.
+                                            {% elseif opcao.vars.value == 'cartao_credito' %}
+                                                Parcele sua compra no cartão.
+                                            {% else %}
+                                                Pague com boleto bancário.
+                                            {% endif %}
+                                        </small>
+                                    </span>
+                                </label>
+                            {% endfor %}
+                        </div>
+
+                        {{ form_errors(form.formaPagamento) }}
+                    </section>
+
+                </div>
+
+                <aside class="checkout-resumo" aria-label="Resumo do pedido">
+                    <div class="checkout-resumo-card">
+                        <h2>Resumo do pedido</h2>
+
+                        <ul class="checkout-resumo-itens">
+                            {% for item in itens %}
+                                <li class="checkout-resumo-item">
+                                    <div class="checkout-resumo-item-imagem">
+                                        {% if item.produto.imagem %}
+                                            <img src="{{ item.produto.imagem.url }}"
+                                                 alt="{{ item.produto.nome }}">
+                                        {% else %}
+                                            <span>▧</span>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="checkout-resumo-item-info">
+                                        <strong>{{ item.produto.nome }}</strong>
+                                        <small>
+                                            {{ item.quantidade }} × R$ {{ item.produto.preco|number_format(2, ',', '.') }}
+                                        </small>
+                                    </div>
+
+                                    <span class="checkout-resumo-item-valor">
+                                        R$ {{ item.subtotal|number_format(2, ',', '.') }}
+                                    </span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+                        <div class="carrinho-resumo-linha">
+                            <span>Subtotal</span>
+                            <strong>R$ {{ total|number_format(2, ',', '.') }}</strong>
+                        </div>
+
+                        <div class="carrinho-resumo-linha">
+                            <span>Frete</span>
+                            <span class="carrinho-resumo-gratis">A combinar</span>
+                        </div>
+
+                        <div class="carrinho-resumo-divisor"></div>
+
+                        <div class="carrinho-resumo-linha carrinho-resumo-linha--total">
+                            <span>Total</span>
+                            <strong>R$ {{ total|number_format(2, ',', '.') }}</strong>
+                        </div>
+
+                        <button type="submit" class="produto-botao checkout-finalizar">
+                            Finalizar pedido
+                        </button>
+
+                        <p class="carrinho-resumo-nota">
+                            Pagamento seguro • PeçaJá
+                        </p>
+
+                        <a class="carrinho-continuar" href="{{ path('app_carrinho_index') }}">
+                            Editar carrinho
+                        </a>
+                    </div>
+                </aside>
+
+            </div>
+
+        {{ form_end(form) }}
+
+    </main>
+
+</div>
+{% endblock %}

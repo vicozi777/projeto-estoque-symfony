@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['conteudo', 'pagina', 'total', 'contador', 'toast', 'painel', 'botao', 'fecharBotao', 'quantidade', 'diminuir', 'aumentar'];
+    static targets = ['conteudo', 'pagina', 'total', 'contador', 'contagemPagina', 'toast', 'painel', 'botao', 'fecharBotao', 'quantidade', 'diminuir', 'aumentar'];
 
     connect() {
         this.aberto = false;
@@ -223,6 +223,14 @@ export default class extends Controller {
         if (this.hasContadorTarget) {
             this.contadorTarget.textContent = dados.quantidade;
             this.contadorTarget.hidden = 0 === dados.quantidade;
+        }
+
+        if (this.hasContagemPaginaTarget) {
+            const singular = this.contagemPaginaTarget.dataset.singular || 'item';
+            const plural = this.contagemPaginaTarget.dataset.plural || 'itens';
+            const rotulo = 1 === dados.quantidade ? singular : plural;
+
+            this.contagemPaginaTarget.textContent = `${dados.quantidade} ${rotulo}`;
         }
     }
 

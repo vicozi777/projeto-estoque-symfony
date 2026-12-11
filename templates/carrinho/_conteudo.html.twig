@@ -1,59 +1,154 @@
 {% if itens is empty %}
-    <p>Seu carrinho está vazio.</p>
+    <section class="carrinho-vazio">
+        <div class="carrinho-vazio-icone">🛒</div>
+        <h2>Seu carrinho está vazio</h2>
+        <p>Que tal explorar a vitrine e escolher algo que você vai gostar?</p>
+        <a class="produto-botao carrinho-vazio-botao" href="{{ path('app_loja_index') }}">
+            Ver produtos
+        </a>
+    </section>
 {% else %}
-    <table class="carrinho-tabela">
-        <thead>
-            <tr>
-                <th>Produto</th>
-                <th>Preço</th>
-                <th>Quantidade</th>
-                <th>Subtotal</th>
-                <th>Ação</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for item in itens %}
-                <tr data-carrinho-item
-                    data-carrinho-id="{{ item.produto.id }}"
-                    data-carrinho-quantidade="{{ item.quantidade }}"
-                    data-carrinho-max="{{ item.produto.quantidade }}"
-                    data-carrinho-url="{{ path('app_carrinho_atualizar', {id: item.produto.id}) }}">
+    <div class="carrinho-layout">
 
-                    <td>{{ item.produto.nome }}</td>
-                    <td>R$ {{ item.produto.preco|number_format(2, ',', '.') }}</td>
-                    <td>
-                        <div class="quantidade-controle quantidade-controle--mini">
-                            <button type="button"
-                                    data-action="carrinho#diminuirItem"
-                                    aria-label="Diminuir quantidade de {{ item.produto.nome }}"
-                                    {% if item.quantidade <= 1 %}disabled{% endif %}>
-                                −
-                            </button>
+        <section class="carrinho-itens-card">
+            <div class="carrinho-card-topo">
+                <h2>Itens do pedido</h2>
+                <span>{{ quantidade }} {{ quantidade == 1 ? 'produto' : 'produtos' }}</span>
+            </div>
 
-                            <span class="quantidade-controle-valor">
-                                {{ item.quantidade }}
-                            </span>
+            <div class="carrinho-cabecalho-tabela" aria-hidden="true">
+                <span>Produto</span>
+                <span>Preço</span>
+                <span>Quantidade</span>
+                <span>Subtotal</span>
+                <span></span>
+            </div>
 
-                            <button type="button"
-                                    data-action="carrinho#aumentarItem"
-                                    aria-label="Aumentar quantidade de {{ item.produto.nome }}"
-                                    {% if item.quantidade >= item.produto.quantidade %}disabled{% endif %}>
-                                +
-                            </button>
+            <div class="carrinho-itens-lista">
+                {% for item in itens %}
+                    <article class="carrinho-item-linha"
+                             data-carrinho-item
+                             data-carrinho-id="{{ item.produto.id }}"
+                             data-carrinho-quantidade="{{ item.quantidade }}"
+                             data-carrinho-max="{{ item.produto.quantidade }}"
+                             data-carrinho-url="{{ path('app_carrinho_atualizar', {id: item.produto.id}) }}">
+
+                        <div class="carrinho-item-produto">
+                            <a class="carrinho-item-imagem"
+                               href="{{ path('app_loja_produto', {id: item.produto.id}) }}">
+                                {% if item.produto.imagem %}
+                                    <img src="{{ item.produto.imagem.url }}"
+                                         alt="{{ item.produto.nome }}">
+                                {% else %}
+                                    <div class="carrinho-item-imagem-placeholder">
+                                        <span>▧</span>
+                                    </div>
+                                {% endif %}
+                            </a>
+
+                            <div class="carrinho-item-detalhes">
+                                <small class="produto-categoria">{{ item.produto.categoria.nome }}</small>
+                                <a class="carrinho-item-nome"
+                                   href="{{ path('app_loja_produto', {id: item.produto.id}) }}">
+                                    {{ item.produto.nome }}
+                                </a>
+                                <p class="carrinho-item-estoque">
+                                    {% if item.produto.quantidade > 0 %}
+                                        Em estoque
+                                    {% else %}
+                                        Indisponível
+                                    {% endif %}
+                                </p>
+                            </div>
                         </div>
-                    </td>
-                    <td>R$ {{ item.subtotal|number_format(2, ',', '.') }}</td>
-                    <td>
-                        <form method="post"
-                              action="{{ path('app_carrinho_remover', {id: item.produto.id}) }}"
-                              data-action="submit->carrinho#remover">
-                            <button type="submit">Remover</button>
-                        </form>
-                    </td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
 
-    <h2>Total: R$ {{ total|number_format(2, ',', '.') }}</h2>
+                        <div class="carrinho-item-celula">
+                            <span class="carrinho-item-rotulo">Preço</span>
+                            <span class="carrinho-item-preco">
+                                R$ {{ item.produto.preco|number_format(2, ',', '.') }}
+                            </span>
+                        </div>
+
+                        <div class="carrinho-item-celula carrinho-item-celula--qtd">
+                            <span class="carrinho-item-rotulo">Quantidade</span>
+                            <div class="quantidade-controle quantidade-controle--mini">
+                                <button type="button"
+                                        data-action="carrinho#diminuirItem"
+                                        aria-label="Diminuir quantidade de {{ item.produto.nome }}"
+                                        {% if item.quantidade <= 1 %}disabled{% endif %}>
+                                    −
+                                </button>
+
+                                <span class="quantidade-controle-valor">
+                                    {{ item.quantidade }}
+                                </span>
+
+                                <button type="button"
+                                        data-action="carrinho#aumentarItem"
+                                        aria-label="Aumentar quantidade de {{ item.produto.nome }}"
+                                        {% if item.quantidade >= item.produto.quantidade %}disabled{% endif %}>
+                                    +
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="carrinho-item-celula">
+                            <span class="carrinho-item-rotulo">Subtotal</span>
+                            <span class="carrinho-item-subtotal">
+                                R$ {{ item.subtotal|number_format(2, ',', '.') }}
+                            </span>
+                        </div>
+
+                        <div class="carrinho-item-remover">
+                            <form method="post"
+                                  action="{{ path('app_carrinho_remover', {id: item.produto.id}) }}"
+                                  data-action="submit->carrinho#remover">
+                                <button type="submit" class="carrinho-remover-botao" aria-label="Remover {{ item.produto.nome }}">
+                                    <span aria-hidden="true">×</span>
+                                    <span class="carrinho-remover-texto">Remover</span>
+                                </button>
+                            </form>
+                        </div>
+
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <aside class="carrinho-resumo" aria-label="Resumo do pedido">
+            <div class="carrinho-resumo-card">
+                <h2>Resumo do pedido</h2>
+
+                <div class="carrinho-resumo-linha">
+                    <span>Subtotal ({{ quantidade }} {{ quantidade == 1 ? 'item' : 'itens' }})</span>
+                    <strong>R$ {{ total|number_format(2, ',', '.') }}</strong>
+                </div>
+
+                <div class="carrinho-resumo-linha">
+                    <span>Frete</span>
+                    <span class="carrinho-resumo-gratis">Calculado no checkout</span>
+                </div>
+
+                <div class="carrinho-resumo-divisor"></div>
+
+                <div class="carrinho-resumo-linha carrinho-resumo-linha--total">
+                    <span>Total</span>
+                    <strong>R$ {{ total|number_format(2, ',', '.') }}</strong>
+                </div>
+
+                <a class="produto-botao carrinho-finalizar" href="{{ path('app_checkout_index') }}">
+                    Finalizar compra
+                </a>
+
+                <p class="carrinho-resumo-nota">
+                     Pagamento seguro • você poderá revisar seu pedido antes de confirmar.
+                </p>
+
+                <a class="carrinho-continuar" href="{{ path('app_loja_index') }}">
+                    Continuar comprando
+                </a>
+            </div>
+        </aside>
+
+    </div>
 {% endif %}
