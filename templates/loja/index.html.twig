@@ -40,7 +40,32 @@
         </div>
     </nav>
 
-    <main class="loja-conteudo">
+    <section class="loja-banner" aria-label="Destaque da loja">
+        <div class="loja-banner-conteudo">
+            <img class="loja-banner-imagem"
+                 src="{{ asset('images/banner-loja.jpg') }}"
+                 alt="Banner promocional da loja"
+                 loading="eager">
+
+            <div class="loja-banner-sombra" aria-hidden="true"></div>
+
+            <div class="loja-banner-texto">
+                <span class="loja-banner-selo">Ofertas da semana</span>
+
+                <h2>Tudo o que você precisa em um só lugar</h2>
+
+                <p>
+                    Produtos selecionados, preços especiais e entrega rápida para você.
+                </p>
+
+                <a class="loja-banner-cta" href="#loja-produtos">
+                    Explorar produtos
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <main class="loja-conteudo" id="loja-produtos">
 
         <div class="loja-titulo">
             <h1>
