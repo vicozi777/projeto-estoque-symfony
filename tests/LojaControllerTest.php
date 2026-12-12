@@ -3,6 +3,8 @@
 namespace App\Tests;
 
 use App\Entity\Categoria;
+use App\Entity\Cliente;
+use App\Entity\Endereco;
 use App\Entity\ItemPedido;
 use App\Entity\Pedido;
 use App\Entity\Produto;
@@ -451,10 +453,67 @@ class LojaControllerTest extends WebTestCase
         self::assertSame('200.00', $pedido->getValorTotal());
         self::assertSame(3, $this->em->getRepository(Produto::class)->find($produto->getId())->getQuantidade());
 
+        $cliente = $pedido->getCliente();
+        self::assertInstanceOf(Cliente::class, $cliente);
+        self::assertSame('Maria Silva', $cliente->getNome());
+        self::assertSame('maria@example.com', $cliente->getEmail());
+        self::assertSame('(11) 99999-9999', $cliente->getTelefone());
+        self::assertSame('123.456.789-00', $cliente->getCpf());
+        self::assertCount(1, $this->em->getRepository(Cliente::class)->findAll());
+
+        $endereco = $pedido->getEndereco();
+        self::assertInstanceOf(Endereco::class, $endereco);
+        self::assertSame('01001-000', $endereco->getCep());
+        self::assertSame('Praça da Sé', $endereco->getLogradouro());
+        self::assertSame('100', $endereco->getNumero());
+        self::assertSame('Apto 12', $endereco->getComplemento());
+        self::assertSame('Centro', $endereco->getBairro());
+        self::assertSame('São Paulo', $endereco->getCidade());
+        self::assertSame('SP', $endereco->getUf());
+        self::assertSame($cliente, $endereco->getCliente());
+        self::assertCount(1, $this->em->getRepository(Endereco::class)->findAll());
+
         $itens = $this->em->getRepository(ItemPedido::class)->findBy(['pedido' => $pedido]);
         self::assertCount(1, $itens);
         self::assertSame(2, $itens[0]->getQuantidade());
         self::assertSame('100.00', $itens[0]->getValorUnitario());
+
+        $this->client->request('GET', '/carrinho');
+
+        self::assertSelectorTextContains('.carrinho-vazio', 'Seu carrinho está vazio');
+    }
+
+    public function testCheckoutBaixaEstoqueDeTodosOsItens(): void
+    {
+        $categoria = $this->criarCategoria('Celulares');
+        $primeiro = $this->criarProduto('iPhone 16', 'IPH16', $categoria, true, 5);
+        $segundo = $this->criarProduto('iPhone 15', 'IPH15', $categoria, true, 4);
+
+        $this->client->request('POST', '/carrinho/adicionar/'.$primeiro->getId(), [
+            'quantidade' => 2,
+        ]);
+        $this->client->request('POST', '/carrinho/adicionar/'.$segundo->getId(), [
+            'quantidade' => 3,
+        ]);
+
+        $crawler = $this->client->request('GET', '/checkout');
+        $form = $crawler->selectButton('Finalizar pedido')->form($this->dadosCheckout());
+
+        $this->client->submit($form);
+
+        self::assertResponseRedirects('/checkout/confirmacao');
+
+        $this->em->clear();
+
+        $pedido = $this->em->getRepository(Pedido::class)->findOneBy([]);
+        self::assertNotNull($pedido);
+        self::assertSame('500.00', $pedido->getValorTotal());
+
+        self::assertSame(3, $this->em->getRepository(Produto::class)->find($primeiro->getId())->getQuantidade());
+        self::assertSame(1, $this->em->getRepository(Produto::class)->find($segundo->getId())->getQuantidade());
+
+        $itens = $this->em->getRepository(ItemPedido::class)->findBy(['pedido' => $pedido]);
+        self::assertCount(2, $itens);
 
         $this->client->request('GET', '/carrinho');
 
