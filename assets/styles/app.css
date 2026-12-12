@@ -742,6 +742,9 @@ body.carrinho-sem-scroll {
 ========================================= */
 
 .loja-menu {
+    position: sticky;
+    top: 0;
+    z-index: 50;
     display: block;
     width: 100%;
     background: white;
@@ -749,7 +752,7 @@ body.carrinho-sem-scroll {
     padding: 12px 5%;
     margin: 0;
     border-radius: 0;
-    box-shadow: none;
+    box-shadow: 0 6px 16px -12px rgba(15, 23, 42, 0.45);
 }
 
 .loja-menu-conteudo {
@@ -915,6 +918,7 @@ body.carrinho-sem-scroll {
     width: 100%;
     max-width: none;
     margin: 0;
+    scroll-margin-top: 72px;
     padding: 30px 5%;
     background: transparent;
     border: none;

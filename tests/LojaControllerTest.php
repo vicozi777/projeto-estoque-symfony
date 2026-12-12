@@ -57,6 +57,25 @@ class LojaControllerTest extends WebTestCase
         self::assertSelectorExists('main#loja-produtos');
     }
 
+    public function testMenuDeCategoriasFicaFixoAoRolar(): void
+    {
+        $categoria = $this->criarCategoria('Celulares');
+        $this->criarProduto('iPhone 16', 'IPH16', $categoria);
+
+        $this->client->request('GET', '/loja');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('nav.loja-menu');
+
+        $css = (string) file_get_contents(\dirname(__DIR__).'/assets/styles/app.css');
+
+        self::assertMatchesRegularExpression(
+            '/\.loja-menu\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;/s',
+            $css,
+            'O menu de categorias deve ficar fixo no topo ao rolar a página.'
+        );
+    }
+
     public function testRaizMostraLoja(): void
     {
         $categoria = $this->criarCategoria('Celulares');
