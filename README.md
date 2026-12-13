@@ -1,64 +1,198 @@
-# Projeto Estoque Symfony
+# PeçaJá — E-commerce Symfony
 
-Sistema de controle de estoque desenvolvido com Symfony, com login, cadastro de categorias e cadastro de produtos.
+Projeto final de e-commerce desenvolvido com Symfony. Possui uma loja pública com
+vitrine de produtos, carrinho de compras e checkout completo (dados do cliente,
+endereço de entrega e forma de pagamento), além de uma área administrativa
+protegida por login para gerenciar categorias e produtos.
 
 ## Funcionalidades
 
-- Login de usuários
-- CRUD de categorias (listar, cadastrar, editar, ver e excluir)
-- CRUD de produtos (listar, cadastrar, editar, ver e excluir)
+### Loja (pública)
+
+- Vitrine com banner de destaque e produtos ativos de todas as categorias
+- Menu de categorias fixo ao rolar a página e filtro por categoria
+- Card do produto com imagem, preço, categoria e selo de disponibilidade
+- Página pública do produto com descrição e estoque disponível
+- Carrinho de compras armazenado na sessão:
+  - Painel lateral (drawer) com itens, quantidades e total
+  - Adicionar, atualizar quantidade e remover itens via AJAX, sem recarregar
+  - Contador de itens no botão flutuante do carrinho
+  - Fluxo de fallback com recarregamento de página para quem está sem JavaScript
+- Validação de estoque ao adicionar e ao alterar quantidades no carrinho
+- Checkout com validação dos dados:
+  - Nome, e-mail, telefone e CPF
+  - Endereço completo (CEP, logradouro, número, complemento, bairro, cidade e UF)
+  - Forma de pagamento (Pix, cartão de crédito ou boleto)
+- Página de confirmação do pedido com resumo do cliente, entrega, pagamento e itens
+- Baixa automática do estoque ao finalizar a compra, com revalidação e bloqueio
+  pessimista dos produtos para evitar venda acima do estoque
+
+### Administração (requer login)
+
+- Login e logout de usuários
+- CRUD de categorias (listar, cadastrar, ver, editar e excluir)
+  - Categorias com produtos não podem ser excluídas
+- CRUD de produtos (listar, cadastrar, ver, editar e excluir)
+  - Nome, código/SKU, categoria, descrição, imagem (URL), preço,
+    quantidade em estoque, estoque mínimo e status ativo/inativo
+- Indicador visual de estoque baixo e de produto esgotado
 
 ## Tecnologias
 
-- PHP
-- Symfony
-- Doctrine ORM e Migrations
+- PHP 8.4
+- Symfony 8.1
+- Doctrine ORM 3 e Doctrine Migrations
 - Twig
-- MySQL
-- HTML e CSS
+- AssetMapper, Stimulus e Turbo
+- PostgreSQL ou MySQL
+- PHPUnit
+
+## Requisitos
+
+- PHP 8.4 ou superior com as extensões exigidas pelo Symfony
+- Composer
+- Um banco de dados PostgreSQL ou MySQL em execução (ou Docker)
+
+## Instalação
+
+```bash
+git clone <URL_DO_REPOSITORIO> projeto-estoque-symfony
+cd projeto-estoque-symfony
+composer install
+```
+
+Configure a conexão com o banco em `.env.local` (recomendado, pois não vai para o
+Git):
+
+```dotenv
+DATABASE_URL="postgresql://app:!ChangeMe!@127.0.0.1:5432/app?serverVersion=16&charset=utf8"
+# ou
+DATABASE_URL="mysql://usuario:senha@127.0.0.1:3306/projeto-estoque-symfony?serverVersion=8.0.32&charset=utf8"
+```
+
+Se preferir usar o PostgreSQL via Docker, suba o container já configurado no
+projeto:
+
+```bash
+docker compose up -d
+```
+
+Depois crie o banco, rode as migrations e cadastre um usuário para acessar a área
+administrativa:
+
+```bash
+php bin/console doctrine:database:create
+php bin/console doctrine:migrations:migrate
+php bin/console app:criar-usuario seu@email.com suaSenha "Seu Nome"
+```
+
+Inicie a aplicação:
+
+```bash
+symfony serve -d
+# ou
+php -S localhost:8000 -t public
+```
+
+- Loja: http://localhost:8000/ (ou `/loja`)
+- Área administrativa: http://localhost:8000/login
+
+## Rotas principais
+
+| Rota                          | Descrição                                        | Acesso   |
+| ----------------------------- | ------------------------------------------------ | -------- |
+| `/` e `/loja`                 | Vitrine de produtos (com filtro `?categoria=ID`) | Público  |
+| `/loja/produto/{id}`          | Página pública do produto                        | Público  |
+| `/carrinho`                   | Página do carrinho                               | Público  |
+| `/checkout`                   | Formulário de finalização da compra              | Público  |
+| `/checkout/confirmacao`       | Confirmação do pedido                            | Público  |
+| `/login` e `/logout`          | Autenticação                                     | Público  |
+| `/app`                        | Painel inicial da administração                  | Logado   |
+| `/categoria`                  | CRUD de categorias                               | Logado   |
+| `/produto`                    | CRUD de produtos                                 | Logado   |
+
+## Estrutura do projeto
+
+```
+src/
+├── Command/       # Comando para criar usuário (app:criar-usuario)
+├── Controller/    # Loja, carrinho, checkout, login e CRUDs administrativos
+├── Dto/           # DTO de checkout com validações
+├── Entity/        # Categoria, Produto, ImagemUrl, Cliente, Endereco, Pedido, ItemPedido e Usuario
+├── Form/          # Formulários de produto, categoria e checkout
+├── Repository/    # Consultas personalizadas (ex.: vitrine e total por categoria)
+└── Service/       # Carrinho (sessão: resumo, adicionar, atualizar e remover)
+
+templates/         # Loja, carrinho, checkout, login e área administrativa
+assets/            # CSS e controllers Stimulus (carrinho com AJAX)
+migrations/        # Migrations do Doctrine
+tests/             # Testes funcionais (Login, Loja, Carrinho/Checkout e Produto)
+```
+
+## Testes
+
+```bash
+php bin/phpunit
+```
+
+Os testes funcionais sobem o kernel e usam um banco de teste separado
+(`dbname_suffix` configurado em `config/packages/doctrine.yaml`). Na primeira
+execução, crie o banco de teste e rode as migrations nele:
+
+```bash
+php bin/console doctrine:database:create --env=test
+php bin/console doctrine:migrations:migrate --env=test
+```
 
 ## Telas do sistema
 
+> As imagens serão adicionadas posteriormente. Para incluir uma captura de tela,
+> substitua o comentário de cada seção pelo código da imagem
+> (`<img src="..." alt="..." />` ou o link do GitHub).
+
+### Vitrine / Loja
+
+<!-- COLE AQUI A IMAGEM DA VITRINE (loja) -->
+
+### Página do produto
+
+<!-- COLE AQUI A IMAGEM DA PÁGINA PÚBLICA DO PRODUTO -->
+
+### Carrinho lateral
+
+<!-- COLE AQUI A IMAGEM DO CARRINHO LATERAL (drawer) -->
+
+### Carrinho
+
+<!-- COLE AQUI A IMAGEM DA PÁGINA DO CARRINHO -->
+
+### Checkout
+
+<!-- COLE AQUI A IMAGEM DO FORMULÁRIO DE CHECKOUT -->
+
+### Confirmação do pedido
+
+<!-- COLE AQUI A IMAGEM DA CONFIRMAÇÃO DO PEDIDO -->
+
 ### Login
 
-<img width="1292" height="631" alt="Captura de tela de 2026-11-14 17-51-58" src="https://github.com/user-attachments/assets/21edb29a-4e9b-49d1-ba82-451ac03b2c06" />
+<!-- COLE AQUI A IMAGEM DA TELA DE LOGIN -->
 
--
+### Categorias (administração)
 
-### Categorias
+<!-- COLE AQUI A IMAGEM DA LISTAGEM / CADASTRO DE CATEGORIAS -->
 
-**Listagem**
+### Produtos (administração)
 
-<img width="1292" height="631" alt="Captura de tela de 2026-11-14 18-06-38" src="https://github.com/user-attachments/assets/a672199f-533a-4d32-8362-53d7cb946d37" />
+<!-- COLE AQUI A IMAGEM DA LISTAGEM / CADASTRO DE PRODUTOS -->
 
-**Nova categoria**
+## Observações
 
-<img width="1292" height="631" alt="Captura de tela de 2026-11-14 18-10-40" src="https://github.com/user-attachments/assets/16b09592-21ed-4e61-9c02-3412ea34e403" />
+- O carrinho é mantido na sessão; não há login obrigatório para comprar.
+- As imagens dos produtos são cadastradas por URL, não há upload de arquivos.
+- O pagamento é apenas registrado como forma escolhida; não há integração com
+  gateway de pagamento real.
 
-**Edição**
+## Autor
 
-<img width="1292" height="631" alt="Captura de tela de 2026-11-14 18-13-17" src="https://github.com/user-attachments/assets/4c7a784b-9f04-4c38-aa3c-0c55ad123bb7" />
-
--
-
-### Produtos
-
-**Listagem**
-
-<img width="1292" height="631" alt="Captura de tela de 2026-11-14 18-15-39" src="https://github.com/user-attachments/assets/b1092d45-0e83-4b1b-89af-48274506fdb7" />
-
-**Novo produto**
-
-<img width="1292" height="631" alt="Captura de tela de 2026-11-14 18-17-59" src="https://github.com/user-attachments/assets/a9162e02-4e3c-491d-b160-e6d031365272" />
-
-**Detalhes**
-
-<img width="1292" height="631" alt="Captura de tela de 2026-11-14 18-18-56" src="https://github.com/user-attachments/assets/9c2654c0-c361-44e8-800a-d11b2de45feb" />
-
-**Edição**
-
-<img width="1292" height="631" alt="Captura de tela de 2026-11-14 18-19-29" src="https://github.com/user-attachments/assets/7b14ca58-690f-4734-8702-6a8f0c6e1538" />
-
-## MSCODE
-
-Miguel S. Freitas
+MSCODE — Arthur S. Viçozi e Miguel S. Freitas 
