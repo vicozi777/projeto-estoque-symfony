@@ -44,58 +44,15 @@ protegida por login para gerenciar categorias e produtos.
 - Doctrine ORM 3 e Doctrine Migrations
 - Twig
 - AssetMapper, Stimulus e Turbo
-- PostgreSQL ou MySQL
+- MySQL
 - PHPUnit
 
 ## Requisitos
 
 - PHP 8.4 ou superior com as extensões exigidas pelo Symfony
 - Composer
-- Um banco de dados PostgreSQL ou MySQL em execução (ou Docker)
+- Um banco de dados MySQL em execução (ou Docker)
 
-## Instalação
-
-```bash
-git clone <URL_DO_REPOSITORIO> projeto-estoque-symfony
-cd projeto-estoque-symfony
-composer install
-```
-
-Configure a conexão com o banco em `.env.local` (recomendado, pois não vai para o
-Git):
-
-```dotenv
-DATABASE_URL="postgresql://app:!ChangeMe!@127.0.0.1:5432/app?serverVersion=16&charset=utf8"
-# ou
-DATABASE_URL="mysql://usuario:senha@127.0.0.1:3306/projeto-estoque-symfony?serverVersion=8.0.32&charset=utf8"
-```
-
-Se preferir usar o PostgreSQL via Docker, suba o container já configurado no
-projeto:
-
-```bash
-docker compose up -d
-```
-
-Depois crie o banco, rode as migrations e cadastre um usuário para acessar a área
-administrativa:
-
-```bash
-php bin/console doctrine:database:create
-php bin/console doctrine:migrations:migrate
-php bin/console app:criar-usuario seu@email.com suaSenha "Seu Nome"
-```
-
-Inicie a aplicação:
-
-```bash
-symfony serve -d
-# ou
-php -S localhost:8000 -t public
-```
-
-- Loja: http://localhost:8000/ (ou `/loja`)
-- Área administrativa: http://localhost:8000/login
 
 ## Rotas principais
 
@@ -146,9 +103,6 @@ php bin/console doctrine:migrations:migrate --env=test
 
 ## Telas do sistema
 
-> As imagens serão adicionadas posteriormente. Para incluir uma captura de tela,
-> substitua o comentário de cada seção pelo código da imagem
-> (`<img src="..." alt="..." />` ou o link do GitHub).
 
 ### Vitrine / Loja
 
