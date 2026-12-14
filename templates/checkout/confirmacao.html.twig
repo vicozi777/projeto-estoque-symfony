@@ -1,0 +1,124 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pedido confirmado | PeçaJá{% endblock %}
+
+{% block header %}{% endblock %}
+
+{% block body %}
+<div class="loja-pagina checkout-pagina">
+
+    <header class="loja-cabecalho">
+        <div class="loja-cabecalho-conteudo loja-cabecalho-linha">
+            <div class="loja-marca">
+                <h2>
+                    <a href="{{ path('app_loja_index') }}">PeçaJá</a>
+                </h2>
+            </div>
+        </div>
+    </header>
+
+    <main class="loja-conteudo">
+
+        <div class="loja-titulo checkout-pagina-topo">
+            <div>
+                <p class="carrinho-eyebrow">Pedido #{{ pedido.id }}</p>
+                <h1>Pedido confirmado!</h1>
+            </div>
+
+            <span class="carrinho-topo-contagem">
+                {{ pedido.criadoEm|date('d/m/Y H:i') }}
+            </span>
+        </div>
+
+        <section class="checkout-confirmacao">
+
+            <div class="checkout-confirmacao-topo">
+                <div class="checkout-confirmacao-icone" aria-hidden="true">✓</div>
+                <h2>Obrigado, {{ pedido.cliente.nome }}!</h2>
+                <p>
+                    Seu pedido foi registrado com sucesso. Guarde o número
+                    <strong>#{{ pedido.id }}</strong> para acompanhar.
+                </p>
+            </div>
+
+            <div class="checkout-confirmacao-grid">
+
+                <div class="checkout-confirmacao-bloco">
+                    <h3>Dados do cliente</h3>
+                    <p>
+                        <strong>{{ pedido.cliente.nome }}</strong><br>
+                        {{ pedido.cliente.email }}<br>
+                        {{ pedido.cliente.telefone }}<br>
+                        CPF {{ pedido.cliente.cpf }}
+                    </p>
+                </div>
+
+                <div class="checkout-confirmacao-bloco">
+                    <h3>Endereço de entrega</h3>
+                    <p>
+                        {{ pedido.endereco.logradouro }}, {{ pedido.endereco.numero }}
+                        {% if pedido.endereco.complemento %}
+                            <br>{{ pedido.endereco.complemento }}
+                        {% endif %}
+                        <br>{{ pedido.endereco.bairro }}
+                        <br>{{ pedido.endereco.cidade }}/{{ pedido.endereco.uf }}
+                        <br>CEP {{ pedido.endereco.cep }}
+                    </p>
+                </div>
+
+                <div class="checkout-confirmacao-bloco">
+                    <h3>Forma de pagamento</h3>
+                    <p>
+                        <strong>
+                            {{ formasPagamento[pedido.formaPagamento] ?? pedido.formaPagamento }}
+                        </strong>
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="checkout-confirmacao-itens">
+                <h3>Itens do pedido</h3>
+
+                <ul class="checkout-resumo-itens">
+                    {% for item in itens %}
+                        <li class="checkout-resumo-item">
+                            <div class="checkout-resumo-item-imagem">
+                                {% if item.produto.imagem %}
+                                    <img src="{{ item.produto.imagem.url }}"
+                                         alt="{{ item.produto.nome }}">
+                                {% else %}
+                                    <span>▧</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="checkout-resumo-item-info">
+                                <strong>{{ item.produto.nome }}</strong>
+                                <small>
+                                    {{ item.quantidade }} × R$ {{ item.valorUnitario|number_format(2, ',', '.') }}
+                                </small>
+                            </div>
+
+                            <span class="checkout-resumo-item-valor">
+                                R$ {{ (item.valorUnitario * item.quantidade)|number_format(2, ',', '.') }}
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="checkout-confirmacao-total">
+                    <span>Total</span>
+                    <strong>R$ {{ pedido.valorTotal|number_format(2, ',', '.') }}</strong>
+                </div>
+            </div>
+
+            <a class="produto-botao checkout-confirmacao-botao" href="{{ path('app_loja_index') }}">
+                Voltar para a loja
+            </a>
+
+        </section>
+
+    </main>
+
+</div>
+{% endblock %}
