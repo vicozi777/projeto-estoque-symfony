@@ -1,0 +1,247 @@
+MNS — COMO FUNCIONA O PROJETO (PEÇAJÁ)
+=====================================
+
+Este arquivo explica, sprint por sprint e aula por aula, como o projeto de
+e-commerce "PeçaJá" funciona na prática. Ele liga cada meta da tabela de sprints
+ao que já existe hoje no código, sem entrar em detalhes de programação.
+
+VISÃO GERAL
+-----------
+
+O projeto tem dois lados:
+
+1) Loja pública (sem login)
+   O visitante entra em "/" ou "/loja", navega pela vitrine, filtra por
+   categoria, abre o detalhe de um produto, adiciona itens ao carrinho, altera
+   quantidades, informa os dados no checkout e finaliza a compra. No fim, vê a
+   confirmação do pedido.
+
+2) Painel administrativo (com login)
+   O usuário logado acessa "/app" e gerencia categorias e produtos. As páginas
+   administrativas exigem ROLE_USER; loja, carrinho e checkout são públicas.
+
+Fluxo resumido do cliente:
+   vitrine → produto → carrinho (sessão) → checkout → pedido salvo → confirmação
+
+Fluxo resumido do administrador:
+   login → painel → categorias/produtos → cadastro com imagem por URL
+
+
+SPRINT 1 — VITRINE
+------------------
+
+AULA 1 — Fork, projeto nas duas máquinas, quadro de tarefas, nome/cor da loja,
+imagem_url no produto
+
+- Fork, projeto rodando nas duas máquinas e quadro de tarefas são itens de
+  organização do trabalho, não de código. Na prática, cada integrante clona o
+  repositório, roda "composer install", configura o banco em ".env.local", cria
+  o banco, roda as migrations e inicia o servidor. Assim todos trabalham com o
+  mesmo projeto.
+- Nome e cor da loja: a loja se chama "PeçaJá". O nome aparece no título das
+  páginas, no cabeçalho da vitrine e no rodapé das telas. A identidade visual
+  usa um cabeçalho escuro, banner com imagem e cards claros, definidos nos
+  arquivos de estilo do projeto.
+- Imagem do produto: existe uma tabela própria para a imagem do produto
+  ("imagem_url"), ligada ao produto. No cadastro/edição do produto há o campo
+  "URL da imagem". O administrador cola o link de uma imagem (por exemplo, de
+  um site ou repositório) e a loja exibe essa imagem no card e na página do
+  produto. Se o campo ficar vazio, aparece um espaço com o aviso "Imagem do
+  produto" em vez de quebrar o layout.
+- Importante: não há upload de arquivo. A imagem é sempre um link (URL). Isso
+  foi uma decisão do projeto e está documentado no README.
+
+AULA 2 — Layout da loja e vitrine com os cards
+
+- A vitrine é a página inicial pública ("/" e "/loja"). Ela tem:
+  cabeçalho com a marca, menu de categorias, banner de destaque, título com a
+  quantidade de produtos e a grade de cards.
+- Cada card mostra: imagem (ou placeholder), categoria, selo de disponibilidade,
+  nome e preço. O card inteiro é um link: clicar em qualquer parte dele abre a
+  página pública do produto.
+- Só aparecem produtos ativos. Produtos inativos continuam existindo no painel,
+  mas não são exibidos para o cliente.
+- O layout é responsivo e usa uma folha de estilo própria da loja, com o menu de
+  categorias fixo no topo ao rolar a página.
+
+AULA 3 — Filtro por categoria, selo Disponível/Esgotado e detalhe do produto
+
+- Filtro por categoria: o menu lista todas as categorias. Ao clicar em uma, a
+  loja recarrega com o endereço "/loja?categoria=ID" e mostra apenas os produtos
+  ativos daquela categoria. Se o ID não existir, a página retorna "não
+  encontrado" (404) em vez de mostrar uma vitrine vazia sem explicação.
+- A opção "Todas" remove o filtro e volta a mostrar o catálogo completo.
+- Selo Disponível/Esgotado: cada produto recebe o selo de acordo com a
+  quantidade em estoque. Com estoque maior que zero aparece "Disponível"; com
+  estoque zerado aparece "Esgotado".
+- Detalhe do produto: a rota "/loja/produto/{id}" mostra a página pública do
+  produto com imagem, categoria, nome, preço, descrição, estoque e um seletor de
+  quantidade com botões de menos e mais. Produto inativo nessa rota retorna 404,
+  como se não existisse.
+- Essa etapa está coberta por testes automatizados (vitrine, banner, menu fixo,
+  filtro, imagem, placeholder, selo, detalhe e produto inativo).
+
+
+SPRINT 2 — CARRINHO
+-------------------
+
+AULA 4 — Adicionar ao carrinho e tela do carrinho
+
+- O carrinho não fica no banco: fica na sessão do navegador. A sessão guarda
+  pares "id do produto → quantidade". Por isso o visitante consegue comprar sem
+  criar conta, e o carrinho se mantém enquanto ele navega.
+- Adicionar: na página do produto (e no card, conforme o layout), o cliente
+  escolhe a quantidade e envia. O sistema confere se o produto existe, se está
+  ativo e se a quantidade pedida cabe no estoque. Se não couber, mostra uma
+  mensagem de erro e não adiciona.
+- Carrinho lateral (drawer): ao adicionar, um painel lateral abre com os itens,
+  quantidades, subtotais e total. O botão flutuante do carrinho mostra quantos
+  itens existem. A atualização é feita sem recarregar a página (AJAX).
+- Para quem está sem JavaScript, o mesmo fluxo funciona com recarregamento de
+  página e redirecionamento para a tela do carrinho.
+- Tela do carrinho ("/carrinho"): lista os itens com imagem, nome, preço,
+  quantidade editável, subtotal, botão de remover e o resumo com o total. Tem
+  também o botão para continuar comprando e o botão para ir ao checkout.
+
+AULA 5 — Alterar, remover, limite de estoque e entidades de compra
+
+- Alterar quantidade: o cliente pode aumentar ou diminuir a quantidade de cada
+  item. O mínimo é 1; se chegar a zero, o item é removido. O máximo é o estoque
+  disponível do produto.
+- O limite é validado no servidor, não só na tela. Mesmo que alguém tente forçar
+  uma quantidade maior, o sistema recusa e devolve uma mensagem de erro.
+- Remover: existe um botão específico para tirar o item do carrinho.
+- As quatro entidades da compra foram criadas com suas relações:
+  - Cliente: nome, e-mail, telefone, CPF e data de criação.
+  - Endereco: CEP, logradouro, número, complemento, bairro, cidade, UF e o
+    cliente dono do endereço.
+  - Pedido: cliente, endereço de entrega, forma de pagamento, valor total e data.
+  - ItemPedido: pedido, produto, quantidade e valor unitário no momento da
+    compra.
+- Essas entidades viraram tabelas no banco por meio de migration, então os dados
+  de compra são persistentes (ao contrário do carrinho, que é temporário).
+
+
+SPRINT 3 — COMPRA
+-----------------
+
+AULA 6 — Checkout com validações
+
+- A tela de checkout só abre se o carrinho tiver itens. Carrinho vazio é
+  redirecionado de volta com um aviso.
+- O formulário pede três blocos de informação:
+  1. Dados do cliente: nome, e-mail, telefone e CPF.
+  2. Endereço de entrega: CEP, logradouro, número, complemento (opcional),
+     bairro, cidade e UF.
+  3. Forma de pagamento: Pix, cartão de crédito ou boleto.
+- As validações acontecem no servidor e mostram mensagens em português: campo
+  obrigatório, e-mail válido, formato de telefone, formato de CPF, formato de
+  CEP, UF válida e forma de pagamento válida.
+- Se o cliente já estiver logado, nome e e-mail vêm preenchidos.
+- Ao lado do formulário aparece o resumo do pedido (itens, quantidades,
+  subtotais e total) para revisão antes de confirmar.
+- Se algum dado estiver inválido, nada é salvo: o formulário volta com os erros.
+
+AULA 7 — Finalizar compra, baixar estoque, confirmação e pedidos no painel
+
+- Ao confirmar, tudo acontece dentro de uma transação no banco:
+  1. Os produtos do carrinho são bloqueados e relidos do banco (bloqueio
+     pessimista), para evitar que duas compras simultâneas vendam o mesmo
+     estoque.
+  2. O sistema confere de novo se o produto continua ativo e se ainda há estoque
+     suficiente. Se algum item falhou, a compra inteira é cancelada, o cliente
+     volta ao carrinho e vê o motivo.
+  3. São salvos o cliente, o endereço, o pedido e um item de pedido para cada
+     produto, guardando o preço unitário no momento da compra.
+  4. O estoque de cada produto é reduzido na quantidade comprada.
+- Depois disso, o carrinho é limpo da sessão e o cliente é levado para a página
+  de confirmação, que mostra: número do pedido, data, dados do cliente,
+  endereço de entrega, forma de pagamento escolhida, itens, quantidades, valores
+  e total.
+- A confirmação usa o último pedido salvo na sessão, então recarregar a página
+  não cria outro pedido nem mostra pedido de outra pessoa.
+- Ponto de atenção: a meta "listagem e detalhe de pedidos no painel" NÃO está
+  implementada ainda. As entidades de pedido e item de pedido existem e são
+  gravadas, mas não há tela administrativa para listar e abrir os pedidos. Falta
+  uma tela no painel com a lista de pedidos e o detalhe de cada um. É o
+  principal item pendente do roteiro.
+
+AULA 8 — Correções, extras, dados de demonstração e ensaio
+
+- Correções e extras já feitos:
+  - Menu de categorias fixo ao rolar a loja.
+  - Banner de destaque na vitrine.
+  - Carrinho lateral com AJAX e alternativa sem JavaScript.
+  - Mensagens de retorno (sucesso, erro, aviso) nas ações.
+  - Categoria com produtos não pode ser excluída (proteção contra inconsistência).
+  - Indicador de estoque baixo no painel.
+  - Testes automatizados: 32 testes e 202 verificações, cobrindo login, vitrine,
+    filtro, carrinho, checkout, estoque e cadastro de produto com imagem.
+- Dados de demonstração: ainda não existem dados prontos (fixtures/seed). O
+  caminho atual é cadastrar categorias e produtos pelo painel e criar o usuário
+  de acesso pelo comando de console. Para a apresentação ficar mais segura,
+  vale criar um conjunto fixo de dados de demonstração.
+- Ensaio: o roteiro sugerido é o descrito no fim deste arquivo.
+
+
+CHECKLIST DAS FUNCIONALIDADES PEDIDAS
+-------------------------------------
+
+Login e CRUDs de categorias e produtos, com imagem no produto ......... FEITO
+Vitrine pública com imagem, nome, preço e selo Disponível/Esgotado ..... FEITO
+Filtro/menu por categoria e página de detalhe do produto ............... FEITO
+Carrinho: adicionar, alterar, remover e total, respeitando o estoque ... FEITO
+Checkout com dados do cliente, endereço e forma de pagamento ........... FEITO
+Finalizar compra salva cliente, endereço, pedido e itens, baixa
+estoque e mostra confirmação .......................................... FEITO
+Listagem e detalhe de pedidos no painel ............................... FALTA
+Loja pública e painel protegido por login ............................. FEITO
+
+
+O QUE FALTA PARA FECHAR O PROJETO
+---------------------------------
+
+1) Tela de pedidos no painel (prioridade máxima)
+   Criar a listagem de pedidos e a tela de detalhe de um pedido, mostrando
+   cliente, data, forma de pagamento, endereço, itens e total. A estrutura de
+   dados já existe; falta a parte visual e as rotas administrativas.
+
+2) Dados de demonstração
+   Deixar um conjunto pronto de categorias, produtos e um usuário de acesso,
+   para não depender de digitar tudo na hora da apresentação.
+
+3) Pequenos cuidados de apresentação
+   Revisar textos, preencher as capturas de tela no README e fazer um ensaio
+   completo do fluxo antes da entrega.
+
+
+COMO O PROJETO É EXECUTADO (RESUMO)
+-----------------------------------
+
+1. Instalar as dependências do PHP/Symfony.
+2. Configurar o banco de dados.
+3. Criar o banco e rodar as migrations (cria tabelas de usuário, categoria,
+   produto, imagem, cliente, endereço, pedido e item de pedido).
+4. Criar um usuário do painel pelo comando "app:criar-usuario".
+5. Iniciar o servidor.
+6. Acessar a loja em "/" (ou "/loja") e o painel em "/login".
+
+
+ROTEIRO DE DEMONSTRAÇÃO (ENSAIO)
+--------------------------------
+
+1. Abrir a vitrine e mostrar o banner, o menu de categorias e os cards.
+2. Filtrar por uma categoria e abrir o detalhe de um produto.
+3. Adicionar o produto ao carrinho e mostrar o painel lateral com o total.
+4. Alterar a quantidade, tentar ultrapassar o estoque (mostrar o bloqueio) e
+   remover um item.
+5. Ir ao carrinho completo e seguir para o checkout.
+6. Enviar o formulário com um campo errado para mostrar as validações.
+7. Preencher corretamente e finalizar a compra.
+8. Mostrar a confirmação com os dados salvos e explicar que o estoque baixou.
+9. Entrar no painel com login, mostrar categorias e produtos e conferir que o
+   estoque do produto comprado diminuiu.
+10. Se a tela de pedidos for implementada até lá, abrir o pedido no painel.
+
+Observação: o pagamento é simulado. O sistema apenas registra a forma escolhida
+(Pix, cartão ou boleto); não há cobrança real nem integração com gateway.
