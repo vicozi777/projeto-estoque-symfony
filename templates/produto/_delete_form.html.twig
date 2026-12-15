@@ -1,4 +1,4 @@
 <form method="post" action="{{ path('app_produto_delete', {id: produto.id}) }}" onsubmit="return confirm('Excluir este produto?');">
     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ produto.id) }}">
-    <button class="btn-danger">Excluir</button>
+    <button class="btn btn-danger">Excluir</button>
 </form>

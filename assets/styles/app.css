@@ -383,19 +383,6 @@ main:has(.loja-pagina) {
     gap: 12px;
 }
 
-.loja-logo {
-    width: 42px;
-    height: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--primary-color);
-    color: white;
-    border-radius: 9px;
-    font-weight: 700;
-    font-size: 17px;
-}
-
 .loja-marca h2 {
     margin: 0;
     font-size: 21px;
@@ -2307,5 +2294,419 @@ body.carrinho-sem-scroll {
 
     .checkout-confirmacao-total strong {
         font-size: 22px;
+    }
+}
+
+/* =========================================
+   PAINEL ADMIN (ESTILO LOJA)
+========================================= */
+
+main:has(.painel-pagina) {
+    width: 100%;
+    max-width: none;
+    min-height: calc(100vh - 140px);
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.painel-pagina {
+    width: 100%;
+    min-height: 100%;
+    background: #f1f5f9;
+}
+
+.painel-conteudo {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 30px 5%;
+}
+
+.painel-usuario {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #e2e8f0;
+    font-size: 14px;
+}
+
+.painel-usuario-nome {
+    color: #e2e8f0;
+    font-weight: 500;
+}
+
+.painel-sair {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 8px;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.painel-sair:hover {
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+}
+
+.painel-menu .painel-link-loja {
+    color: var(--primary-color);
+    border-color: #bfdbfe;
+    background: #eff6ff;
+}
+
+.painel-flashes {
+    max-width: 1280px;
+    margin: 20px auto 0;
+    padding: 0 5%;
+}
+
+.painel-flashes .alert {
+    margin-bottom: 12px;
+}
+
+.painel-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.painel-topo h1 {
+    margin: 0;
+    font-size: 30px;
+    color: var(--text-main);
+}
+
+.painel-topo p {
+    margin: 6px 0 0;
+    color: var(--text-muted);
+    font-size: 15px;
+}
+
+.painel-acoes-topo {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.painel-card {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.painel-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.painel-card-header h2 {
+    margin: 0;
+    font-size: 20px;
+    color: var(--text-main);
+}
+
+.painel-card-header span {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.painel-card-body {
+    padding: 24px;
+}
+
+.painel-tabela-wrap {
+    overflow-x: auto;
+}
+
+.painel-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+}
+
+.painel-tabela th {
+    padding: 14px 20px;
+    background: #f8fafc;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.painel-tabela td {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+    color: var(--text-main);
+}
+
+.painel-tabela tbody tr:hover {
+    background: #fafcff;
+}
+
+.painel-tabela tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.painel-vazio {
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.painel-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.painel-lista-dados {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 0;
+}
+
+.painel-lista-dados dt {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.painel-lista-dados dd {
+    margin: 0;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-size: 15px;
+}
+
+.painel-lista-dados dt:last-of-type,
+.painel-lista-dados dd:last-of-type {
+    border-bottom: none;
+}
+
+.painel-form .form-group,
+.painel-form .mb-3,
+.painel-form > div {
+    margin-bottom: 18px;
+}
+
+.painel-form label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.painel-form input[type="text"],
+.painel-form input[type="email"],
+.painel-form input[type="password"],
+.painel-form input[type="number"],
+.painel-form input[type="file"],
+.painel-form select,
+.painel-form textarea {
+    width: 100%;
+    max-width: 100%;
+    padding: 11px 13px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    color: var(--text-main);
+    font: inherit;
+    font-size: 15px;
+}
+
+.painel-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.painel-form input:focus,
+.painel-form select:focus,
+.painel-form textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.painel-form .form-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.painel-form .form-check input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}
+
+.painel-form .form-check label {
+    margin: 0;
+}
+
+.painel-form-acoes {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Garante que os botões compactos das tabelas continuem alinhados */
+.acoes form {
+    display: inline;
+    margin: 0;
+}
+
+.acoes form .btn-danger {
+    display: inline-block;
+    width: auto;
+}
+
+.painel-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.painel-badge--sucesso {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.painel-badge--neutro {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.painel-badge--aviso {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.painel-badge--info {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.painel-link-acao {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.painel-link-acao:hover {
+    text-decoration: underline;
+}
+
+.painel-detalhe-topo {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: flex-start;
+    margin-bottom: 24px;
+}
+
+.painel-detalhe-topo h1 {
+    margin: 0;
+    font-size: 30px;
+}
+
+.painel-detalhe-meta {
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 15px;
+}
+
+.painel-resumo-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 0 0;
+    margin-top: 18px;
+    border-top: 1px solid var(--border-color);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.painel-resumo-total strong {
+    font-size: 26px;
+    color: var(--text-main);
+}
+
+.painel-voltar {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.painel-voltar:hover {
+    color: var(--primary-color);
+}
+
+@media (max-width: 900px) {
+    .painel-grid {
+        grid-template-columns: 1fr;
+    }
+    .painel-topo,
+    .painel-detalhe-topo {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 700px) {
+    .painel-conteudo,
+    .painel-flashes {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+    .painel-lista-dados {
+        grid-template-columns: 1fr;
+    }
+    .painel-lista-dados dt {
+        border-bottom: none;
+        padding-bottom: 4px;
+    }
+    .painel-lista-dados dd {
+        padding-top: 0;
+    }
+    .painel-usuario-nome {
+        display: none;
     }
 }

@@ -7,26 +7,13 @@
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
 
         {% block stylesheets %}
-            <style>
-                body { font-family: system-ui, sans-serif; margin: 0; background: #f5f6f8; color: #222; }
-                nav { background: #1f2937; padding: 12px 24px; }
-                nav a { color: #fff; text-decoration: none; margin-right: 20px; }
-                nav a:hover { text-decoration: underline; }
-                main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
-                table { width: 100%; border-collapse: collapse; background: #fff; }
-                th, td { padding: 8px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; }
-                .alert { padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; }
-                .alert-success { background: #d1fae5; color: #065f46; }
-                .alert-error { background: #fee2e2; color: #991b1b; }
-                .alert-warning { background: #fef3c7; color: #92400e; }
-            </style>
         {% endblock %}
 
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
 
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
+        {% set frankenphp_hot_reload = app.request is defined and app.request ? app.request.server.get('FRANKENPHP_HOT_RELOAD') : null %}
         {% if frankenphp_hot_reload %}
         <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
         <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
@@ -35,27 +22,45 @@
     </head>
     <body>
         {% block header %}
-        <nav>
-            <a href="{{ path('app_loja_index') }}">Loja</a>
             {% if app.user %}
-                <a href="{{ path('app') }}">Início</a>
-                <a href="{{ path('app_categoria_index') }}">Categorias</a>
-                <a href="{{ path('app_produto_index') }}">Produtos</a>
+                <header class="loja-cabecalho">
+                    <div class="loja-cabecalho-conteudo loja-cabecalho-linha">
+                        <div class="loja-marca">
+                            <h2><a href="{{ path('app') }}">PeçaJá</a></h2>
+                        </div>
 
-                <span class="boas-vindas">Bem-vindo, {{ app.user.nome }}!</span>
-                <a href="{{ path('app_logout') }}">Sair</a>
-            {% else %}
-               
+                        <div class="painel-usuario">
+                            <span class="painel-usuario-nome">Olá, {{ app.user.nome }}</span>
+                            <a class="painel-sair" href="{{ path('app_logout') }}">Sair</a>
+                        </div>
+                    </div>
+                </header>
+
+                <nav class="loja-menu painel-menu">
+                    <div class="loja-menu-conteudo">
+                        <ul>
+                            <li><a href="{{ path('app') }}" class="{{ app.request.attributes.get('_route') == 'app' ? 'ativa' : '' }}">Início</a></li>
+                            <li><a href="{{ path('app_pedido_index') }}" class="{{ app.request.attributes.get('_route') starts with 'app_pedido' ? 'ativa' : '' }}">Pedidos</a></li>
+                            <li><a href="{{ path('app_categoria_index') }}" class="{{ app.request.attributes.get('_route') starts with 'app_categoria' ? 'ativa' : '' }}">Categorias</a></li>
+                            <li><a href="{{ path('app_produto_index') }}" class="{{ app.request.attributes.get('_route') starts with 'app_produto' ? 'ativa' : '' }}">Produtos</a></li>
+                            <li><a href="{{ path('app_loja_index') }}" class="painel-link-loja">Ver loja</a></li>
+                        </ul>
+                    </div>
+                </nav>
             {% endif %}
-      </nav>
         {% endblock %}
-            
+
         <main>
-            {% for tipo, mensagens in app.flashes %}
-                {% for mensagem in mensagens %}
-                    <div class="alert alert-{{ tipo }}">{{ mensagem }}</div>
-                {% endfor %}
-            {% endfor %}
+            {% set flashes = app.flashes %}
+            {% if flashes is not empty %}
+                <div class="painel-flashes">
+                    {% for tipo, mensagens in flashes %}
+                        {% for mensagem in mensagens %}
+                            <div class="alert alert-{{ tipo }}">{{ mensagem }}</div>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
 
             {% block body %}{% endblock %}
         </main>

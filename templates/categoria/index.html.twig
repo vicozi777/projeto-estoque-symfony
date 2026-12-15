@@ -1,38 +1,64 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Categorias{% endblock %}
+{% block title %}Categorias | Painel PeçaJá{% endblock %}
 
 {% block body %}
-    <h1>Categorias</h1>
+<div class="painel-pagina">
+    <div class="painel-conteudo">
+        <div class="painel-topo">
+            <div>
+                <p class="carrinho-eyebrow">Catálogo</p>
+                <h1>Categorias</h1>
+                <p>Organize os produtos da sua loja por categoria.</p>
+            </div>
+            <div class="painel-acoes-topo">
+                <a class="btn" href="{{ path('app_categoria_new') }}">+ Nova categoria</a>
+            </div>
+        </div>
 
-    <p><a class="btn" href="{{ path('app_categoria_new') }}">+ Nova categoria</a></p>
+        <div class="painel-card">
+            <div class="painel-card-header">
+                <div>
+                    <h2>Categorias cadastradas</h2>
+                    <span>{{ categorias|length }} {{ categorias|length == 1 ? 'categoria' : 'categorias' }}</span>
+                </div>
+            </div>
 
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nome</th>
-                <th>Produtos</th>
-                <th>Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for categoria in categorias %}
-            <tr>
-                <td>{{ categoria.id }}</td>
-                <td>{{ categoria.nome }}</td>
-                <td>{{ categoria.produtos|length }}</td>
-                <td>
-                    <div class="acoes">
-                        <a class="btn btn-secondary" href="{{ path('app_categoria_show', {id: categoria.id}) }}">Ver</a>
-                        <a class="btn btn-secondary" href="{{ path('app_categoria_edit', {id: categoria.id}) }}">Editar</a>
-                        {{ include('categoria/_delete_form.html.twig') }}
-                    </div>
-                </td>
-            </tr>
-        {% else %}
-            <tr><td colspan="4">Nenhuma categoria cadastrada.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
+            {% if categorias is empty %}
+                <div class="painel-vazio">Nenhuma categoria cadastrada.</div>
+            {% else %}
+                <div class="painel-tabela-wrap">
+                    <table class="painel-tabela">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Produtos</th>
+                                <th style="text-align: right;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for categoria in categorias %}
+                            <tr>
+                                <td>{{ categoria.id }}</td>
+                                <td><strong>{{ categoria.nome }}</strong></td>
+                                <td>
+                                    <span class="painel-badge painel-badge--neutro">{{ categoria.produtos|length }}</span>
+                                </td>
+                                <td>
+                                    <div class="acoes" style="justify-content: flex-end;">
+                                        <a class="btn btn-secondary" href="{{ path('app_categoria_show', {id: categoria.id}) }}">Ver</a>
+                                        <a class="btn btn-secondary" href="{{ path('app_categoria_edit', {id: categoria.id}) }}">Editar</a>
+                                        {{ include('categoria/_delete_form.html.twig') }}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
 {% endblock %}

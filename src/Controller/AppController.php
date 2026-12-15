@@ -11,8 +11,6 @@ final class AppController extends AbstractController
     #[Route('/app', name: 'app')]
     public function index(): Response
     {
-        return $this->render('app/index.html.twig', [
-            'controller_name' => 'AppController',
-        ]);
+        return $this->render('app/index.html.twig');
     }
 }

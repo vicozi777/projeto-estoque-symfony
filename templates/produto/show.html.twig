@@ -1,58 +1,99 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ produto.nome }}{% endblock %}
+{% block title %}{{ produto.nome }} | Painel PeçaJá{% endblock %}
 
 {% block body %}
-    <h1>{{ produto.nome }}</h1>
+<div class="painel-pagina">
+    <div class="painel-conteudo">
+        <a class="painel-voltar" href="{{ path('app_produto_index') }}">← Voltar para produtos</a>
 
-    {% for mensagem in app.flashes('success') %}
-        <p>{{ mensagem }}</p>
-    {% endfor %}
+        <div class="painel-detalhe-topo">
+            <div>
+                <p class="carrinho-eyebrow">Detalhes do produto</p>
+                <h1>{{ produto.nome }}</h1>
+                <div class="painel-detalhe-meta">Código {{ produto.codigo }}</div>
+            </div>
+            <div class="painel-acoes-topo">
+                <a class="btn btn-secondary" href="{{ path('app_produto_edit', {id: produto.id}) }}">Editar</a>
+                {{ include('produto/_delete_form.html.twig') }}
+            </div>
+        </div>
 
-    {% for mensagem in app.flashes('error') %}
-        <p>{{ mensagem }}</p>
-    {% endfor %}
+        <div class="painel-grid">
+            <section class="painel-card">
+                <div class="painel-card-header">
+                    <div>
+                        <h2>Informações do produto</h2>
+                        <span>Cadastro principal</span>
+                    </div>
+                    <span class="painel-badge {{ produto.ativo ? 'painel-badge--sucesso' : 'painel-badge--neutro' }}">
+                        {{ produto.ativo ? 'Ativo' : 'Inativo' }}
+                    </span>
+                </div>
+                <div class="painel-card-body">
+                    <dl class="painel-lista-dados">
+                        <dt>Código</dt>
+                        <dd>{{ produto.codigo }}</dd>
 
-    {% if produto.imagem %}
-        <p>
-            <img src="{{ produto.imagem.url }}"
-                 alt="{{ produto.nome }}"
-                 style="max-width: 320px; max-height: 240px; border-radius: 8px;">
-        </p>
-    {% endif %}
+                        <dt>Categoria</dt>
+                        <dd>{{ produto.categoria.nome }}</dd>
 
-    <table>
-        <tbody>
-            <tr><th>Código</th><td>{{ produto.codigo }}</td></tr>
-            <tr><th>Categoria</th><td>{{ produto.categoria.nome }}</td></tr>
-            <tr><th>Descrição</th><td>{{ produto.descricao ?: '—' }}</td></tr>
-            <tr><th>Preço</th><td>R$ {{ produto.preco|number_format(2, ',', '.') }}</td></tr>
-            <tr><th>Estoque</th><td>{{ produto.quantidade }}</td></tr>
-            <tr><th>Estoque mínimo</th><td>{{ produto.estoqueMinimo }}</td></tr>
-            <tr><th>Ativo</th><td>{{ produto.ativo ? 'Sim' : 'Não' }}</td></tr>
-        </tbody>
-    </table>
+                        <dt>Descrição</dt>
+                        <dd>{{ produto.descricao ?: '—' }}</dd>
 
-    {% if produto.ativo and produto.quantidade > 0 %}
-        <h2>Adicionar ao carrinho</h2>
+                        <dt>Preço</dt>
+                        <dd>R$ {{ produto.preco|number_format(2, ',', '.') }}</dd>
 
-        <form method="post" action="{{ path('app_carrinho_adicionar', {id: produto.id}) }}">
-            <label for="quantidade">Quantidade:</label>
-            <input type="number" id="quantidade" name="quantidade"
-                   value="1" min="1" max="{{ produto.quantidade }}" required>
-            <button type="submit">Adicionar ao carrinho</button>
-        </form>
-    {% else %}
-        <p>Produto indisponível no momento.</p>
-    {% endif %}
+                        <dt>Estoque</dt>
+                        <dd>{{ produto.quantidade }}</dd>
 
-    <p>
-        <a href="{{ path('app_carrinho_index') }}">Ver carrinho</a>
-    </p>
+                        <dt>Estoque mínimo</dt>
+                        <dd>{{ produto.estoqueMinimo }}</dd>
+                    </dl>
+                </div>
+            </section>
 
-    <div class="acoes">
-        <a class="btn btn-secondary" href="{{ path('app_produto_index') }}">Voltar</a>
-        <a class="btn" href="{{ path('app_produto_edit', {id: produto.id}) }}">Editar</a>
-        {{ include('produto/_delete_form.html.twig') }}
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+                {% if produto.imagem %}
+                    <section class="painel-card">
+                        <div class="painel-card-header">
+                            <div><h2>Imagem</h2></div>
+                        </div>
+                        <div class="painel-card-body" style="text-align: center;">
+                            <img src="{{ produto.imagem.url }}"
+                                 alt="{{ produto.nome }}"
+                                 style="max-width: 100%; max-height: 320px; border-radius: 10px;">
+                        </div>
+                    </section>
+                {% endif %}
+
+                <section class="painel-card">
+                    <div class="painel-card-header">
+                        <div>
+                            <h2>Adicionar ao carrinho</h2>
+                            <span>Teste a vitrine com este produto</span>
+                        </div>
+                    </div>
+                    <div class="painel-card-body">
+                        {% if produto.ativo and produto.quantidade > 0 %}
+                            <form method="post" action="{{ path('app_carrinho_adicionar', {id: produto.id}) }}" class="painel-form">
+                                <div>
+                                    <label for="quantidade">Quantidade</label>
+                                    <input type="number" id="quantidade" name="quantidade"
+                                           value="1" min="1" max="{{ produto.quantidade }}" required>
+                                </div>
+                                <button type="submit" class="btn">Adicionar ao carrinho</button>
+                            </form>
+                        {% else %}
+                            <p style="color:#64748b; margin: 0;">Produto indisponível no momento.</p>
+                        {% endif %}
+                        <p style="margin: 16px 0 0;">
+                            <a class="painel-link-acao" href="{{ path('app_carrinho_index') }}">Ver carrinho</a>
+                        </p>
+                    </div>
+                </section>
+            </div>
+        </div>
     </div>
+</div>
 {% endblock %}

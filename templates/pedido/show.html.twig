@@ -1,0 +1,129 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pedido #{{ pedido.id }} | Painel PeçaJá{% endblock %}
+
+{% block body %}
+<div class="painel-pagina">
+    <div class="painel-conteudo">
+        <a class="painel-voltar" href="{{ path('app_pedido_index') }}">← Voltar para pedidos</a>
+
+        <div class="painel-detalhe-topo">
+            <div>
+                <p class="carrinho-eyebrow">Detalhes do pedido</p>
+                <h1>Pedido #{{ pedido.id }}</h1>
+                <div class="painel-detalhe-meta">
+                    Realizado em {{ pedido.criadoEm|date('d/m/Y \\à\\s H:i') }}
+                </div>
+            </div>
+            <span class="painel-badge painel-badge--info" style="font-size: 13px; padding: 8px 14px;">
+                {{ formasPagamento[pedido.formaPagamento] ?? pedido.formaPagamento }}
+            </span>
+        </div>
+
+        <div class="painel-grid">
+            <section class="painel-card">
+                <div class="painel-card-header">
+                    <div>
+                        <h2>Dados do cliente</h2>
+                        <span>Informações de identificação e contato</span>
+                    </div>
+                </div>
+                <div class="painel-card-body">
+                    <dl class="painel-lista-dados">
+                        <dt>Nome</dt>
+                        <dd>{{ pedido.cliente.nome }}</dd>
+
+                        <dt>E-mail</dt>
+                        <dd>{{ pedido.cliente.email }}</dd>
+
+                        <dt>Telefone</dt>
+                        <dd>{{ pedido.cliente.telefone }}</dd>
+
+                        <dt>CPF</dt>
+                        <dd>{{ pedido.cliente.cpf }}</dd>
+
+                        <dt>Cadastrado em</dt>
+                        <dd>{{ pedido.cliente.criadoEm ? pedido.cliente.criadoEm|date('d/m/Y H:i') : '—' }}</dd>
+                    </dl>
+                </div>
+            </section>
+
+            <section class="painel-card">
+                <div class="painel-card-header">
+                    <div>
+                        <h2>Endereço de entrega</h2>
+                        <span>Local informado no checkout</span>
+                    </div>
+                </div>
+                <div class="painel-card-body">
+                    <dl class="painel-lista-dados">
+                        <dt>Logradouro</dt>
+                        <dd>{{ pedido.endereco.logradouro }}, {{ pedido.endereco.numero }}</dd>
+
+                        <dt>Complemento</dt>
+                        <dd>{{ pedido.endereco.complemento ?: '—' }}</dd>
+
+                        <dt>Bairro</dt>
+                        <dd>{{ pedido.endereco.bairro }}</dd>
+
+                        <dt>Cidade/UF</dt>
+                        <dd>{{ pedido.endereco.cidade }} / {{ pedido.endereco.uf }}</dd>
+
+                        <dt>CEP</dt>
+                        <dd>{{ pedido.endereco.cep }}</dd>
+                    </dl>
+                </div>
+            </section>
+        </div>
+
+        <div style="height: 24px;"></div>
+
+        <section class="painel-card">
+            <div class="painel-card-header">
+                <div>
+                    <h2>Itens do pedido</h2>
+                    <span>{{ itens|length }} {{ itens|length == 1 ? 'item' : 'itens' }}</span>
+                </div>
+            </div>
+
+            {% if itens is empty %}
+                <div class="painel-vazio">Nenhum item encontrado para este pedido.</div>
+            {% else %}
+                <div class="painel-tabela-wrap">
+                    <table class="painel-tabela">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Categoria</th>
+                                <th>Preço unitário</th>
+                                <th>Quantidade</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in itens %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.produto.nome }}</strong><br>
+                                    <small style="color:#64748b;">Cód. {{ item.produto.codigo }}</small>
+                                </td>
+                                <td>{{ item.produto.categoria.nome }}</td>
+                                <td>R$ {{ item.valorUnitario|number_format(2, ',', '.') }}</td>
+                                <td>{{ item.quantidade }}</td>
+                                <td><strong>R$ {{ (item.valorUnitario * item.quantidade)|number_format(2, ',', '.') }}</strong></td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="painel-card-body" style="padding-top: 0;">
+                    <div class="painel-resumo-total">
+                        <span>Total do pedido</span>
+                        <strong>R$ {{ pedido.valorTotal|number_format(2, ',', '.') }}</strong>
+                    </div>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,21 +1,43 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ categoria.nome }}{% endblock %}
+{% block title %}{{ categoria.nome }} | Painel PeçaJá{% endblock %}
 
 {% block body %}
-    <h1>{{ categoria.nome }}</h1>
+<div class="painel-pagina">
+    <div class="painel-conteudo">
+        <a class="painel-voltar" href="{{ path('app_categoria_index') }}">← Voltar para categorias</a>
 
-    <table>
-        <tbody>
-            <tr><th>ID</th><td>{{ categoria.id }}</td></tr>
-            <tr><th>Nome</th><td>{{ categoria.nome }}</td></tr>
-            <tr><th>Produtos</th><td>{{ categoria.produtos|length }}</td></tr>
-        </tbody>
-    </table>
+        <div class="painel-detalhe-topo">
+            <div>
+                <p class="carrinho-eyebrow">Detalhes da categoria</p>
+                <h1>{{ categoria.nome }}</h1>
+            </div>
+            <div class="painel-acoes-topo">
+                <a class="btn btn-secondary" href="{{ path('app_categoria_edit', {id: categoria.id}) }}">Editar</a>
+                {{ include('categoria/_delete_form.html.twig') }}
+            </div>
+        </div>
 
-    <div class="acoes">
-        <a class="btn btn-secondary" href="{{ path('app_categoria_index') }}">Voltar</a>
-        <a class="btn" href="{{ path('app_categoria_edit', {id: categoria.id}) }}">Editar</a>
-        {{ include('categoria/_delete_form.html.twig') }}
+        <div class="painel-card">
+            <div class="painel-card-header">
+                <div>
+                    <h2>Informações</h2>
+                    <span>Categoria #{{ categoria.id }}</span>
+                </div>
+            </div>
+            <div class="painel-card-body">
+                <dl class="painel-lista-dados">
+                    <dt>ID</dt>
+                    <dd>{{ categoria.id }}</dd>
+
+                    <dt>Nome</dt>
+                    <dd>{{ categoria.nome }}</dd>
+
+                    <dt>Produtos</dt>
+                    <dd>{{ categoria.produtos|length }}</dd>
+                </dl>
+            </div>
+        </div>
     </div>
+</div>
 {% endblock %}

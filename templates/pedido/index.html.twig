@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pedidos | Painel PeçaJá{% endblock %}
+
+{% block body %}
+<div class="painel-pagina">
+    <div class="painel-conteudo">
+        <div class="painel-topo">
+            <div>
+                <p class="carrinho-eyebrow">Vendas</p>
+                <h1>Pedidos</h1>
+                <p>Acompanhe os pedidos recebidos pela loja.</p>
+            </div>
+        </div>
+
+        <div class="painel-card">
+            <div class="painel-card-header">
+                <div>
+                    <h2>Lista de pedidos</h2>
+                    <span>{{ pedidos|length }} {{ pedidos|length == 1 ? 'pedido' : 'pedidos' }}</span>
+                </div>
+            </div>
+
+            {% if pedidos is empty %}
+                <div class="painel-vazio">
+                    Nenhum pedido recebido até o momento.
+                </div>
+            {% else %}
+                <div class="painel-tabela-wrap">
+                    <table class="painel-tabela">
+                        <thead>
+                            <tr>
+                                <th>Pedido</th>
+                                <th>Data</th>
+                                <th>Cliente</th>
+                                <th>Contato</th>
+                                <th>Pagamento</th>
+                                <th>Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for pedido in pedidos %}
+                            <tr>
+                                <td><strong>#{{ pedido.id }}</strong></td>
+                                <td>{{ pedido.criadoEm|date('d/m/Y H:i') }}</td>
+                                <td>
+                                    {{ pedido.cliente.nome }}<br>
+                                    <small style="color:#64748b;">CPF {{ pedido.cliente.cpf }}</small>
+                                </td>
+                                <td>
+                                    {{ pedido.cliente.email }}<br>
+                                    <small style="color:#64748b;">{{ pedido.cliente.telefone }}</small>
+                                </td>
+                                <td>
+                                    <span class="painel-badge painel-badge--info">
+                                        {{ formasPagamento[pedido.formaPagamento] ?? pedido.formaPagamento }}
+                                    </span>
+                                </td>
+                                <td><strong>R$ {{ pedido.valorTotal|number_format(2, ',', '.') }}</strong></td>
+                                <td style="text-align: right;">
+                                    <a class="painel-link-acao" href="{{ path('app_pedido_show', {id: pedido.id}) }}">Ver detalhes</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

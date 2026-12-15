@@ -1,4 +1,8 @@
-{{ form_start(form) }}
+{{ form_start(form, { attr: { class: 'painel-form' } }) }}
     {{ form_widget(form) }}
-    <button type="submit">{{ button_label|default('Salvar') }}</button>
+
+    <div class="painel-form-acoes">
+        <button type="submit" class="btn">{{ button_label|default('Salvar') }}</button>
+        <a class="btn btn-secondary" href="{{ path('app_categoria_index') }}">Cancelar</a>
+    </div>
 {{ form_end(form) }}

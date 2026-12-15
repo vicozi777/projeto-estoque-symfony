@@ -1,11 +1,28 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Nova categoria{% endblock %}
+{% block title %}Nova categoria | Painel PeçaJá{% endblock %}
 
 {% block body %}
-    <h1>Nova categoria</h1>
+<div class="painel-pagina">
+    <div class="painel-conteudo">
+        <a class="painel-voltar" href="{{ path('app_categoria_index') }}">← Voltar para categorias</a>
 
-    {{ include('categoria/_form.html.twig', {button_label: 'Cadastrar'}) }}
+        <div class="painel-topo">
+            <div>
+                <p class="carrinho-eyebrow">Catálogo</p>
+                <h1>Nova categoria</h1>
+                <p>Cadastre uma nova categoria para organizar seus produtos.</p>
+            </div>
+        </div>
 
-    <p><a href="{{ path('app_categoria_index') }}">← Voltar para a lista</a></p>
+        <div class="painel-card">
+            <div class="painel-card-header">
+                <div><h2>Dados da categoria</h2></div>
+            </div>
+            <div class="painel-card-body">
+                {{ include('categoria/_form.html.twig', {button_label: 'Cadastrar'}) }}
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

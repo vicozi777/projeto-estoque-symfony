@@ -1,11 +1,28 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Editar produto{% endblock %}
+{% block title %}Editar produto | Painel PeçaJá{% endblock %}
 
 {% block body %}
-    <h1>Editar produto</h1>
+<div class="painel-pagina">
+    <div class="painel-conteudo">
+        <a class="painel-voltar" href="{{ path('app_produto_index') }}">← Voltar para produtos</a>
 
-    {{ include('produto/_form.html.twig', {button_label: 'Atualizar'}) }}
+        <div class="painel-topo">
+            <div>
+                <p class="carrinho-eyebrow">Catálogo</p>
+                <h1>Editar produto</h1>
+                <p>Atualize as informações do produto.</p>
+            </div>
+        </div>
 
-    <p><a href="{{ path('app_produto_index') }}">← Voltar para a lista</a></p>
+        <div class="painel-card">
+            <div class="painel-card-header">
+                <div><h2>Dados do produto</h2></div>
+            </div>
+            <div class="painel-card-body">
+                {{ include('produto/_form.html.twig', {button_label: 'Atualizar'}) }}
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
